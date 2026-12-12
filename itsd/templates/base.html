@@ -1,0 +1,57 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Website Admin{% endblock %}</title>
+
+    {% load static %}
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+        <div class="left-section">
+            <div class="logo">
+                <span class="logo-icon">W</span>
+                <span>Website Admin</span>
+            </div>
+        </div>
+
+        <div class="center-section">
+            {% block header %}{% endblock %}
+        </div>
+
+        <div class="right-section">
+            <a href="{% url 'logout' %}" class="topbar-logout">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            {% include 'includes/link.html' %}
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+</body>
+</html>

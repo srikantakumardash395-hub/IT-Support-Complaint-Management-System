@@ -1,0 +1,401 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Complaint Reports{% endblock %}
+{% block header %}Complaint Reports{% endblock %}
+
+{% block content %}
+
+<style>
+.reports-page {
+    width: 100%;
+}
+
+.reports-page .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    padding: 15px 18px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.reports-heading {
+    font-size: 21px;
+    color: #1e293b;
+    margin: 0 0 7px;
+}
+
+.reports-description {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.reports-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.reports-card h3 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.reports-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.reports-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.reports-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.reports-form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #334155;
+    outline: none;
+}
+
+.reports-form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.reports-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.reports-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 19px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+}
+
+.reports-search {
+    background: #2563eb;
+    color: white;
+}
+
+.reports-search:hover {
+    background: #1d4ed8;
+}
+
+.reports-reset {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.reports-reset:hover {
+    background: #e2e8f0;
+}
+
+.reports-table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.reports-table-card h3 {
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0 0 18px;
+}
+
+.reports-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.reports-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.reports-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 13px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.reports-table td {
+    padding: 13px 12px;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.reports-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.reports-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.report-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.report-resolved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.report-pending {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.report-empty {
+    text-align: center;
+    padding: 25px !important;
+    color: #94a3b8 !important;
+}
+
+.reports-message {
+    color: #64748b;
+    font-size: 14px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 22px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .reports-form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .reports-card,
+    .reports-table-card {
+        padding: 16px;
+    }
+
+    .reports-heading {
+        font-size: 19px;
+    }
+
+    .reports-actions {
+        justify-content: stretch;
+    }
+
+    .reports-btn {
+        flex: 1;
+    }
+}
+</style>
+
+<div class="reports-page">
+
+    <div class="info-box">
+        Welcome to the admin panel. Search and view complaint reports by date.
+    </div>
+
+    <h2 class="reports-heading">Complaint Reports</h2>
+
+    <p class="reports-description">
+        Filter complaint records using the complaint date range.
+    </p>
+
+    <div class="reports-card">
+
+        <h3>QUICK SEARCH</h3>
+
+        <form method="get">
+
+            <div class="reports-form-grid">
+
+                <div class="reports-form-group">
+                    <label for="from_date">FROM DATE</label>
+                    <input
+                        type="date"
+                        id="from_date"
+                        name="from_date"
+                        value="{{ from_date }}"
+                    >
+                </div>
+
+                <div class="reports-form-group">
+                    <label for="to_date">TO DATE</label>
+                    <input
+                        type="date"
+                        id="to_date"
+                        name="to_date"
+                        value="{{ to_date }}"
+                    >
+                </div>
+
+            </div>
+
+            <div class="reports-actions">
+
+                <a href="{% url 'user_reports' %}" class="reports-btn reports-reset">
+                    Reset
+                </a>
+
+                <button type="submit" class="reports-btn reports-search">
+                    Search Reports
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="reports-table-card">
+
+        <h3>COMPLAINT DETAILS</h3>
+
+        {% if from_date and to_date %}
+
+        <div class="reports-table-wrapper">
+
+            <table class="reports-table">
+
+                <thead>
+                    <tr>
+                        <th>Sl No</th>
+                        <th>Dept Name</th>
+                        <th>Emp Name</th>
+                        <th>Complaint Type</th>
+                        <th>Description</th>
+                        <th>Comp Date</th>
+                        <th>Comp Time</th>
+                        <th>Status</th>
+                        <th>Resolve Date</th>
+                        <th>Resolve Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for i in complaints %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ i.dpet_id.department_name }}</td>
+
+                        <td>{{ i.user_id.employee_name }}</td>
+
+                        <td>{{ i.com_id.complain_type }}</td>
+
+                        <td>{{ i.com_des_id.description }}</td>
+
+                        <td>{{ i.complain_Dt|date:"Y-m-d" }}</td>
+
+                        <td>{{ i.complain_timme|time:"h:i A" }}</td>
+
+                        <td>
+                            {% if i.status == 'Resolved' %}
+                                <span class="report-status report-resolved">
+                                    Resolved
+                                </span>
+                            {% else %}
+                                <span class="report-status report-pending">
+                                    {{ i.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if i.resolve_Dt %}
+                                {{ i.resolve_Dt|date:"Y-m-d" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if i.resolve_time %}
+                                {{ i.resolve_time|time:"h:i A" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="10" class="report-empty">
+                            No complaints found for the selected date range.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="reports-message">
+            <p>Please select a From Date and To Date, then click Search Reports to view complaint details.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

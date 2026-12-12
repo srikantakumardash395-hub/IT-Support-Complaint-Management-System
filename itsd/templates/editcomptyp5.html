@@ -1,0 +1,227 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Complaint Type{% endblock %}
+{% block header %}Edit Complaint Type{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-type-page {
+    width: 100%;
+}
+
+.edit-type-page .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    padding: 15px 18px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.edit-type-heading {
+    color: #1e293b;
+    font-size: 21px;
+    margin: 0 0 7px;
+}
+
+.edit-type-description {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.edit-type-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 25px;
+    max-width: 1000px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.edit-type-card h3 {
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0 0 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.edit-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.edit-type-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-type-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-type-group input,
+.edit-type-group select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.edit-type-group input:focus,
+.edit-type-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.edit-type-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.edit-type-btn {
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-type-update {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+}
+
+.edit-type-update:hover {
+    background: #1d4ed8;
+}
+
+.edit-type-reset {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.edit-type-reset:hover {
+    background: #e2e8f0;
+}
+
+@media (max-width: 768px) {
+    .edit-type-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .edit-type-card {
+        padding: 18px;
+    }
+
+    .edit-type-heading {
+        font-size: 19px;
+    }
+}
+</style>
+
+<div class="edit-type-page">
+
+    <div class="info-box">
+        Welcome to the admin panel. Update complaint type information and status.
+    </div>
+
+    <h2 class="edit-type-heading">Edit Complaint Type</h2>
+
+    <p class="edit-type-description">
+        Modify the complaint type name and its current status.
+    </p>
+
+    <div class="edit-type-card">
+
+        <h3>COMPLAINT TYPE INFORMATION</h3>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="edit-type-grid">
+
+                <div class="edit-type-group">
+
+                    <label for="complain_type">COMPLAINT TYPE</label>
+
+                    <input
+                        type="text"
+                        id="complain_type"
+                        name="complain_type"
+                        value="{{ complain_type.complain_type }}"
+                        placeholder="Enter complaint type"
+                        required
+                    >
+
+                </div>
+
+                <div class="edit-type-group">
+
+                    <label for="status">STATUS</label>
+
+                    <select name="status" id="status" required>
+
+                        <option value="Active"
+                            {% if complain_type.status == "Active" %}selected{% endif %}>
+                            Active
+                        </option>
+
+                        <option value="Inactive"
+                            {% if complain_type.status == "Inactive" %}selected{% endif %}>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="edit-type-actions">
+
+                <button
+                    type="reset"
+                    class="edit-type-btn edit-type-reset">
+                    Reset
+                </button>
+
+                <button
+                    type="submit"
+                    class="edit-type-btn edit-type-update">
+                    Update Details
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

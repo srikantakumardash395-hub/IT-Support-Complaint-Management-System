@@ -1,0 +1,376 @@
+
+
+{% extends 'base.html' %}
+
+{% block title %}Add IT Team{% endblock %}
+{% block header %}Add IT Team{% endblock %}
+
+{% block content %}
+
+<style>
+.add-team-page {
+    width: 100%;
+}
+
+.add-team-page .page-heading {
+    color: #1e293b;
+    font-size: 23px;
+    margin: 0 0 6px;
+}
+
+.add-team-page .page-description {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 22px;
+}
+
+.add-team-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 25px;
+    max-width: 1000px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+
+.add-team-card h3 {
+    color: #1e293b;
+    font-size: 17px;
+    margin: 0 0 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.add-team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.add-team-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.add-team-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.add-team-group input {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.add-team-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 75px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-team-message {
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.add-team-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.add-team-success {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.add-team-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e5eaf1;
+}
+
+.add-team-submit {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-team-submit:hover {
+    background: #1d4ed8;
+}
+
+.add-team-reset {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-team-reset:hover {
+    background: #e2e8f0;
+}
+
+@media (max-width: 768px) {
+    .add-team-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .add-team-card {
+        padding: 18px;
+    }
+
+    .add-team-page .page-heading {
+        font-size: 20px;
+    }
+}
+</style>
+
+<div class="add-team-page">
+
+    <h2 class="page-heading">Add IT Team Member</h2>
+
+    <p class="page-description">
+        Create a new IT team account by entering employee and login details.
+    </p>
+
+    <div class="add-team-card">
+
+        <h3>IT TEAM INFORMATION</h3>
+
+        {% if error %}
+            <div class="add-team-message add-team-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if success %}
+            <div class="add-team-message add-team-success">
+                {{ success }}
+            </div>
+        {% endif %}
+
+        <form method="post" id="addITTeamForm">
+
+            {% csrf_token %}
+
+            <div class="add-team-grid">
+
+                <!-- EMPLOYEE NAME -->
+                <div class="add-team-group">
+                    <label for="employee_name">EMPLOYEE NAME</label>
+
+                    <input
+                        type="text"
+                        id="employee_name"
+                        name="employee_name"
+                        placeholder="Enter employee name"
+                        required
+                    >
+                </div>
+
+                <!-- USERNAME -->
+                <div class="add-team-group">
+                    <label for="username">USER NAME</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Create username"
+                        required
+                    >
+                </div>
+
+                <!-- MOBILE NUMBER -->
+                <div class="add-team-group">
+                    <label for="mobile">MOBILE NO.</label>
+
+                    <input
+                        type="tel"
+                        id="mobile"
+                        name="mobile"
+                        placeholder="Enter 10-digit mobile number"
+                        maxlength="10"
+                        minlength="10"
+                        inputmode="numeric"
+                        pattern="[0-9]{10}"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        title="Enter exactly 10 digits. Letters are not allowed."
+                        required
+                    >
+                </div>
+
+                <!-- EMAIL -->
+                <div class="add-team-group">
+                    <label for="email">EMAIL ID</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="example@gmail.com"
+                        pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+                        title="Enter a valid email address, such as abc@gmail.com"
+                        required
+                    >
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="add-team-group">
+                    <label for="password">PASSWORD</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="add-team-group">
+                    <label for="confirm_password">CONFIRM PASSWORD</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Confirm password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('confirm_password', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="add-team-actions">
+
+                <button type="reset" class="add-team-reset">
+                    Reset
+                </button>
+
+                <button type="submit" class="add-team-submit">
+                    Create IT Team
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+}
+
+document.getElementById("addITTeamForm").addEventListener("submit", function(event) {
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm_password").value;
+    const mobile = document.getElementById("mobile").value;
+    const email = document.getElementById("email").value;
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        event.preventDefault();
+        alert("Please enter a valid 10-digit mobile number.");
+        document.getElementById("mobile").focus();
+        return;
+    }
+
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+        event.preventDefault();
+        alert("Please enter a valid email address, such as abc@gmail.com.");
+        document.getElementById("email").focus();
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        event.preventDefault();
+        alert("Password and Confirm Password do not match.");
+        document.getElementById("confirm_password").focus();
+        return;
+    }
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,299 @@
+
+```html
+{% extends 'base.html' %}
+
+{% block title %}Edit IT Team{% endblock %}
+{% block header %}Edit IT Team{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-team-page { width: 100%; }
+
+.edit-team-page .page-heading {
+    color: #1e293b;
+    font-size: 23px;
+    margin: 0 0 6px;
+}
+
+.edit-team-page .page-description {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 22px;
+}
+
+.edit-team-card {
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 25px;
+    max-width: 1000px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+
+.edit-team-card h3 {
+    color: #1e293b;
+    font-size: 17px;
+    margin: 0 0 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.edit-team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.edit-team-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-team-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-team-group input,
+.edit-team-group select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+    box-sizing: border-box;
+}
+
+.edit-team-group input:focus,
+.edit-team-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.edit-team-error {
+    color: #dc2626;
+    font-size: 12px;
+    display: none;
+}
+
+.edit-team-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e5eaf1;
+}
+
+.edit-team-update {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-team-update:hover { background: #1d4ed8; }
+
+.edit-team-reset {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-team-reset:hover { background: #e2e8f0; }
+
+@media (max-width: 768px) {
+    .edit-team-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .edit-team-card { padding: 18px; }
+    .edit-team-page .page-heading { font-size: 20px; }
+}
+</style>
+
+<div class="edit-team-page">
+
+    <h2 class="page-heading">Edit IT Team Member</h2>
+
+    <p class="page-description">
+        Update IT team member information and account status.
+    </p>
+
+    <div class="edit-team-card">
+
+        <h3>IT TEAM INFORMATION</h3>
+
+        <form method="post" id="editTeamForm">
+
+            {% csrf_token %}
+
+            <div class="edit-team-grid">
+
+                <div class="edit-team-group">
+                    <label for="employee_name">EMPLOYEE NAME</label>
+                    <input
+                        type="text"
+                        id="employee_name"
+                        name="employee_name"
+                        value="{{ team.name }}"
+                        required
+                    >
+                </div>
+
+                <div class="edit-team-group">
+                    <label for="username">USER NAME</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{ team.username }}"
+                        required
+                    >
+                </div>
+
+                <div class="edit-team-group">
+                    <label for="mobile">MOBILE NO.</label>
+                    <input
+                        type="tel"
+                        id="mobile"
+                        name="mobile"
+                        value="{{ team.mobile_no }}"
+                        maxlength="10"
+                        minlength="10"
+                        inputmode="numeric"
+                        pattern="[0-9]{10}"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                        title="Enter exactly 10 digits"
+                        placeholder="Enter 10-digit mobile number"
+                        required
+                    >
+                    <small class="edit-team-error" id="mobileError">
+                        Mobile number must contain exactly 10 digits.
+                    </small>
+                </div>
+
+                <div class="edit-team-group">
+                    <label for="email">EMAIL ID</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ team.email_id }}"
+                        maxlength="254"
+                        pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+                        title="Enter a valid email address, e.g. name@gmail.com"
+                        placeholder="example@gmail.com"
+                        required
+                    >
+                    <small class="edit-team-error" id="emailError">
+                        Enter a valid email address containing @ and a domain.
+                    </small>
+                </div>
+
+                <div class="edit-team-group">
+                    <label for="status">STATUS</label>
+                    <select name="status" id="status" required>
+                        <option value="Active"
+                            {% if team.status == 'Active' %}selected{% endif %}>
+                            Active
+                        </option>
+
+                        <option value="Inactive"
+                            {% if team.status == 'Inactive' %}selected{% endif %}>
+                            Inactive
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="edit-team-actions">
+
+                <button type="reset" class="edit-team-reset">
+                    Reset
+                </button>
+
+                <button type="submit" class="edit-team-update">
+                    Update Details
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const editTeamForm = document.getElementById("editTeamForm");
+const mobileInput = document.getElementById("mobile");
+const emailInput = document.getElementById("email");
+
+const mobileError = document.getElementById("mobileError");
+const emailError = document.getElementById("emailError");
+
+// Remove letters and special characters from mobile number
+mobileInput.addEventListener("input", function () {
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+    mobileError.style.display = "none";
+});
+
+// Check email while typing
+emailInput.addEventListener("input", function () {
+    emailError.style.display = "none";
+});
+
+editTeamForm.addEventListener("submit", function (e) {
+
+    let valid = true;
+
+    const mobile = mobileInput.value.trim();
+    const email = emailInput.value.trim();
+
+    // Mobile validation
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        mobileError.style.display = "block";
+        valid = false;
+    } else {
+        mobileError.style.display = "none";
+    }
+
+    // Email validation
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    if (!emailPattern.test(email)) {
+        emailError.style.display = "block";
+        valid = false;
+    } else {
+        emailError.style.display = "none";
+    }
+
+    if (!valid) {
+        e.preventDefault();
+    }
+});
+</script>
+
+{% endblock %}
+```

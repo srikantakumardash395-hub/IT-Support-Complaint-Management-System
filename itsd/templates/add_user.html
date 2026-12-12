@@ -1,0 +1,277 @@
+
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add User{% endblock %}
+{% block header %}Add User{% endblock %}
+
+{% block content %}
+
+<style>
+.add-user-page {
+    width: 100%;
+}
+
+.add-user-page .page-heading {
+    margin: 0 0 6px;
+    color: #1e293b;
+    font-size: 23px;
+}
+
+.add-user-page .page-description {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.add-user-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    max-width: 1000px;
+}
+
+.add-user-card h3 {
+    margin: 0 0 22px;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+.add-user-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.add-user-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.add-user-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.add-user-group input,
+.add-user-group select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.add-user-group input:focus,
+.add-user-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.add-user-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.add-user-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e5eaf1;
+}
+
+.mobile-error {
+    color: #dc2626;
+    font-size: 12px;
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .add-user-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .add-user-card {
+        padding: 18px;
+    }
+
+    .add-user-page .page-heading {
+        font-size: 20px;
+    }
+}
+</style>
+
+<div class="add-user-page">
+
+    <h2 class="page-heading">Add New User</h2>
+
+    <p class="page-description">
+        Enter employee information to create a new user record.
+    </p>
+
+    {% if error %}
+        <div class="add-user-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <div class="add-user-card">
+
+        <h3>USER INFORMATION</h3>
+
+        <form method="post" id="addUserForm">
+
+            {% csrf_token %}
+
+            <div class="add-user-grid">
+
+                <div class="add-user-group">
+                    <label for="department">DEPARTMENT</label>
+
+                    <select name="department" id="department" required>
+                        <option value="">-- Select Department --</option>
+
+                        {% for dept in departments %}
+                            <option value="{{ dept.department_name }}">
+                                {{ dept.department_name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="add-user-group">
+                    <label for="employee_name">EMPLOYEE NAME</label>
+
+                    <input
+                        type="text"
+                        id="employee_name"
+                        name="employee_name"
+                        placeholder="Enter employee name"
+                        required
+                    >
+                </div>
+
+                <div class="add-user-group">
+                    <label for="ip">EMPLOYEE SYSTEM IP ADDRESS</label>
+
+                    <input
+                        type="text"
+                        id="ip"
+                        name="ip_address"
+                        placeholder="Enter system IP address"
+                    >
+                </div>
+
+                <div class="add-user-group">
+                    <label for="system_name">SYSTEM NAME</label>
+
+                    <input
+                        type="text"
+                        id="system_name"
+                        name="system_name"
+                        placeholder="Enter system name"
+                    >
+                </div>
+
+                <!-- MOBILE NUMBER -->
+                <div class="add-user-group">
+                    <label for="mobile">MOBILE NO.</label>
+
+                    <input
+                        type="tel"
+                        id="mobile"
+                        name="mobile_no"
+                        placeholder="Enter 10-digit mobile number"
+                        maxlength="10"
+                        minlength="10"
+                        inputmode="numeric"
+                        pattern="[0-9]{10}"
+                        title="Please enter exactly 10 digits. Letters are not allowed."
+                        required
+                    >
+
+                    <small id="mobile-error" class="mobile-error">
+                        Please enter a valid 10-digit mobile number.
+                    </small>
+                </div>
+
+                <div class="add-user-group">
+                    <label for="email">EMAIL ID</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email_id"
+                        placeholder="Enter email address"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="add-user-actions">
+
+                <button type="reset" class="reset-btn">
+                    Reset
+                </button>
+
+                <button type="submit" class="save-btn">
+                    Save User
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const mobileInput = document.getElementById("mobile");
+const mobileError = document.getElementById("mobile-error");
+
+mobileInput.addEventListener("input", function () {
+    const invalidCharacters = /[^0-9]/.test(this.value);
+
+    mobileError.style.display = invalidCharacters ? "block" : "none";
+});
+
+document.getElementById("addUserForm").addEventListener("submit", function (event) {
+    const mobile = mobileInput.value;
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        event.preventDefault();
+        mobileError.style.display = "block";
+        mobileInput.focus();
+
+        alert("Please enter a valid 10-digit mobile number. Letters are not allowed.");
+    }
+});
+
+document.getElementById("addUserForm").addEventListener("reset", function () {
+    mobileError.style.display = "none";
+});
+</script>
+
+{% endblock %}

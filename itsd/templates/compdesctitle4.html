@@ -1,0 +1,428 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Complaint Description{% endblock %}
+{% block header %}Complaint Description{% endblock %}
+
+{% block content %}
+
+<style>
+.complaint-desc-page {
+    width: 100%;
+}
+
+.complaint-desc-page .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    padding: 15px 18px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.desc-heading {
+    color: #1e293b;
+    font-size: 21px;
+    margin: 0 0 7px;
+}
+
+.desc-subtitle {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.desc-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.desc-card h3 {
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.desc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.desc-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.desc-form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.desc-form-group input,
+.desc-form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.desc-form-group input:focus,
+.desc-form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.desc-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.desc-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.desc-save {
+    background: #2563eb;
+    color: #fff;
+}
+
+.desc-save:hover {
+    background: #1d4ed8;
+}
+
+.desc-reset {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.desc-reset:hover {
+    background: #e2e8f0;
+}
+
+.desc-table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.desc-table-card h3 {
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0 0 18px;
+}
+
+.desc-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.desc-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.desc-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.desc-table td {
+    padding: 13px;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.desc-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.desc-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.desc-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.desc-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.desc-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.desc-action-links {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.desc-action-links a {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.desc-edit {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.desc-edit:hover {
+    background: #dbeafe;
+}
+
+.desc-delete {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.desc-delete:hover {
+    background: #fee2e2;
+}
+
+.desc-empty {
+    text-align: center;
+    padding: 25px !important;
+    color: #94a3b8 !important;
+}
+
+@media (max-width: 768px) {
+    .desc-form-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .desc-card,
+    .desc-table-card {
+        padding: 16px;
+    }
+
+    .desc-heading {
+        font-size: 19px;
+    }
+}
+</style>
+
+<div class="complaint-desc-page">
+
+    <div class="info-box">
+        Welcome to the admin panel. Manage complaint descriptions here.
+    </div>
+
+    <h2 class="desc-heading">Complaint Description</h2>
+
+    <p class="desc-subtitle">
+        Add and manage descriptions for different complaint types.
+    </p>
+
+    <!-- ADD COMPLAINT DESCRIPTION -->
+
+    <div class="desc-card">
+
+        <h3>ADD COMPLAINT DESCRIPTION</h3>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="desc-form-grid">
+
+                <div class="desc-form-group">
+
+                    <label for="complainType">COMPLAINT TYPE</label>
+
+                    <select id="complainType" name="complain_type" required>
+
+                        <option value="">Select Complaint Type</option>
+
+                        {% for type in complaint_types %}
+                            <option value="{{ type.com_id }}">
+                                {{ type.complain_type }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="desc-form-group">
+
+                    <label for="complainDescription">
+                        COMPLAINT DESCRIPTION
+                    </label>
+
+                    <input
+                        type="text"
+                        id="complainDescription"
+                        name="description"
+                        placeholder="Enter complaint description"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="desc-actions">
+
+                <button type="reset" class="desc-btn desc-reset">
+                    Reset
+                </button>
+
+                <button type="submit" class="desc-btn desc-save">
+                    Save Description
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- COMPLAINT DESCRIPTION DETAILS -->
+
+    <div class="desc-table-card">
+
+        <h3>COMPLAINT DESCRIPTION DETAILS</h3>
+
+        <div class="desc-table-wrapper">
+
+            <table class="desc-table">
+
+                <thead>
+                    <tr>
+                        <th>Sl No</th>
+                        <th>Complaint Type</th>
+                        <th>Complaint Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for desc in complaint_descs %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {{ desc.complain_type.complain_type }}
+                        </td>
+
+                        <td>
+                            {{ desc.description }}
+                        </td>
+
+                        <td>
+
+                            {% if desc.status == 'Active' %}
+                                <span class="desc-status desc-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="desc-status desc-inactive">
+                                    {{ desc.status }}
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <div class="desc-action-links">
+
+                                <a
+                                    href="{% url 'edit-complain-desc' desc.com_desc_id %}"
+                                    class="desc-edit"
+                                    title="Edit"
+                                >✎</a>
+
+                                <a
+                                    href="{% url 'delete-complain-desc' desc.com_desc_id %}"
+                                    class="desc-delete"
+                                    title="Delete"
+                                    onclick="return confirm('Are you sure you want to delete this?');"
+                                >&#128465;</a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="desc-empty">
+                            No Complaint Descriptions found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

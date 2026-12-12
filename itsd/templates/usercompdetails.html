@@ -1,0 +1,286 @@
+
+{% extends 'base.html' %}
+
+{% block title %}User Complaint Details{% endblock %}
+{% block header %}User Complaint Details{% endblock %}
+
+{% block content %}
+
+<style>
+.complaint-page {
+    width: 100%;
+}
+
+.complaint-page .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    padding: 15px 18px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.complaint-heading {
+    color: #1e293b;
+    font-size: 21px;
+    margin: 0 0 7px;
+}
+
+.complaint-description {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.complaint-table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.complaint-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.complaint-card-header h3 {
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0;
+}
+
+.add-complaint-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: #2563eb;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.add-complaint-btn:hover {
+    background: #1d4ed8;
+}
+
+.complaint-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.complaint-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.complaint-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.complaint-table td {
+    padding: 13px 12px;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.complaint-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.complaint-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.complaint-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-resolved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-pending {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.complaint-delete {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fef2f2;
+    color: #dc2626;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.complaint-delete:hover {
+    background: #fee2e2;
+}
+
+.complaint-empty {
+    text-align: center;
+    padding: 28px !important;
+    color: #94a3b8 !important;
+}
+
+@media (max-width: 768px) {
+    .complaint-table-card {
+        padding: 16px;
+    }
+
+    .complaint-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .complaint-heading {
+        font-size: 19px;
+    }
+}
+</style>
+
+<div class="complaint-page">
+
+    <div class="info-box">
+        Welcome to the admin panel. Manage and monitor all employee complaints here.
+    </div>
+
+    <h2 class="complaint-heading">User Complaint Details</h2>
+
+    <p class="complaint-description">
+        View complaint information, assigned IT team members and resolution status.
+    </p>
+
+    <div class="complaint-table-card">
+
+        <div class="complaint-card-header">
+
+            <h3>USER COMPLAINT DETAILS</h3>
+
+            <a href="{% url 'add_complaint' %}" class="add-complaint-btn">
+                <span>+</span> Add New Complaint
+            </a>
+
+        </div>
+
+        <div class="complaint-table-wrapper">
+
+            <table class="complaint-table">
+
+                <thead>
+                    <tr>
+                        <th>Sl No</th>
+                        <th>Dept Name</th>
+                        <th>Emp Name</th>
+                        <th>Complaint Type</th>
+                        <th>Description</th>
+                        <th>Forward To</th>
+                        <th>Complaint Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for i in complaints %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ i.dpet_id.department_name }}</td>
+
+                        <td>{{ i.user_id.employee_name }}</td>
+
+                        <td>{{ i.com_id.complain_type }}</td>
+
+                        <td>{{ i.com_des_id.description }}</td>
+
+                        <td>{{ i.it_id.name }}</td>
+
+                        <td>{{ i.complain_Dt|date:"Y-m-d" }}</td>
+
+                        <td>
+                            {% if i.status == 'Resolved' %}
+                                <span class="complaint-status status-resolved">
+                                    Resolved
+                                </span>
+                            {% else %}
+                                <span class="complaint-status status-pending">
+                                    {{ i.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'delete_usercomplaint' i.user_c_id %}"
+                                class="complaint-delete"
+                                title="Delete Complaint"
+                                onclick="return confirmDelete();"
+                            >&#128465;</a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="complaint-empty">
+                            No complaints found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function confirmDelete() {
+    return confirm("Are you sure you want to delete this complaint?");
+}
+</script>
+
+{% endblock %}

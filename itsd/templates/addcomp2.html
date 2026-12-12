@@ -1,0 +1,291 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Complaint{% endblock %}
+{% block header %}Add Complaint{% endblock %}
+
+{% block content %}
+
+<style>
+.complaint-page {
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+.complaint-page .info-box {
+    background: #eef5ff;
+    color: #24558b;
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    border-left: 4px solid #3478d4;
+}
+
+.complaint-card {
+    background: #fff;
+    padding: 28px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.06);
+}
+
+.complaint-card h3 {
+    margin: 0 0 25px;
+    color: #24344d;
+    font-size: 20px;
+    border-bottom: 1px solid #e8edf3;
+    padding-bottom: 15px;
+}
+
+.complaint-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.complaint-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #43536a;
+}
+
+.complaint-field select {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 12px;
+    border: 1px solid #d5deea;
+    border-radius: 8px;
+    background: #fff;
+    color: #344256;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.complaint-field select:focus {
+    border-color: #3478d4;
+    box-shadow: 0 0 0 3px rgba(52,120,212,.12);
+}
+
+.complaint-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.complaint-actions button {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.save-btn {
+    background: #198754;
+    color: white;
+}
+
+.reset-btn {
+    background: #e9edf2;
+    color: #344256;
+}
+
+.complaint-actions button:hover {
+    opacity: .88;
+}
+
+@media(max-width: 700px) {
+    .complaint-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .complaint-card {
+        padding: 18px;
+    }
+
+    .complaint-actions {
+        flex-direction: column;
+    }
+
+    .complaint-actions button {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="complaint-page">
+
+    <div class="info-box">
+        Create a new complaint by selecting the department, employee,
+        complaint details and the IT team member responsible for resolving it.
+    </div>
+
+    <div class="complaint-card">
+
+        <h3>ADD NEW COMPLAINT</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="complaint-grid">
+
+                <div class="complaint-field">
+                    <label for="department">DEPARTMENT</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.dept_id }}">
+                                {{ dept.department_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="complaint-field">
+                    <label for="empName">EMPLOYEE NAME</label>
+                    <select id="empName" name="employee_name" required>
+                        <option value="">Select Employee Name</option>
+                    </select>
+                </div>
+
+                <div class="complaint-field">
+                    <label for="email_id">EMAIL ID</label>
+                    <select id="email_id" name="email" required>
+                        <option value="">Select Email</option>
+                    </select>
+                </div>
+
+                <div class="complaint-field">
+                    <label for="complainType">COMPLAINT TYPE</label>
+                    <select id="complainType" name="complain_type" required>
+                        <option value="">Select Complaint Type</option>
+                        {% for ct in complaint_types %}
+                            <option value="{{ ct.com_id }}">
+                                {{ ct.complain_type }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="complaint-field">
+                    <label for="complainDesc">COMPLAINT DESCRIPTION</label>
+                    <select id="complainDesc" name="complain_description" required>
+                        <option value="">Select Complaint Description</option>
+                    </select>
+                </div>
+
+                <div class="complaint-field">
+                    <label for="forwardTo">FORWARD COMPLAINT TO</label>
+                    <select id="forwardTo" name="forward_to" required>
+                        <option value="">Select IT Member</option>
+                        {% for it in it_team %}
+                            <option value="{{ it.it_id }}">
+                                {{ it.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="complaint-actions">
+                <button type="reset" class="reset-btn">Reset</button>
+                <button type="submit" class="save-btn">Save Complaint</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function () {
+
+    // Load employees when department is selected
+    $('#department').change(function () {
+        let deptId = $(this).val();
+
+        $('#empName').html('<option value="">Select Employee Name</option>');
+        $('#email_id').html('<option value="">Select Email</option>');
+
+        if (deptId) {
+            $.ajax({
+                url: '{% url "get_employees" %}',
+                data: { dept_id: deptId },
+                success: function (data) {
+                    $('#empName').html(data.employees);
+                },
+                error: function () {
+                    alert('Unable to load employees. Please try again.');
+                }
+            });
+        }
+    });
+
+    // Load email when employee is selected
+    $('#empName').change(function () {
+        let empId = $(this).val();
+
+        $('#email_id').html('<option value="">Select Email</option>');
+
+        if (empId) {
+            $.ajax({
+                url: '{% url "get_employee_email" %}',
+                data: { emp_id: empId },
+                success: function (data) {
+                    $('#email_id').html(
+                        $('<option>', {
+                            value: data.email,
+                            text: data.email
+                        })
+                    );
+                },
+                error: function () {
+                    alert('Unable to load employee email.');
+                }
+            });
+        }
+    });
+
+    // Load complaint descriptions when complaint type is selected
+    $('#complainType').change(function () {
+        let comId = $(this).val();
+
+        $('#complainDesc').html(
+            '<option value="">Select Complaint Description</option>'
+        );
+
+        if (comId) {
+            $.ajax({
+                url: '{% url "get_complaint_descriptions" %}',
+                data: { com_id: comId },
+                success: function (data) {
+                    $('#complainDesc').html(data.options);
+                },
+                error: function () {
+                    alert('Unable to load complaint descriptions.');
+                }
+            });
+        }
+    });
+
+    // Reset dependent dropdowns
+    $('form').on('reset', function () {
+        setTimeout(function () {
+            $('#empName').html('<option value="">Select Employee Name</option>');
+            $('#email_id').html('<option value="">Select Email</option>');
+            $('#complainDesc').html('<option value="">Select Complaint Description</option>');
+        }, 0);
+    });
+
+});
+</script>
+
+{% endblock %}
